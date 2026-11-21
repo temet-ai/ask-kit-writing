@@ -1,0 +1,63 @@
+id = "temet.writing"
+name = "writing"
+version = "0.1.0"
+min_ask_kit = "0.2.0"
+requires = ["slop-lint", "claim-diff"]
+says = "prose a person will read (a README, guide page, post, status report, UI copy, error message, commit message, merge request or PR description, any Markdown file) against the plain-writing rules (the kit's own, or a rules file you point it at): which sentences break which rule (rule id such as P-QUOTABLE or P-TRIAD, the exact span, file:line, a concrete fix), whether a document passes, what its structure is (headings, words per section, repeated points, headings that read as slogans), whether a rewrite kept every number, name, path and link; and rewriting it (the text, or the file edited in place) changing only what a finding names"
+keywords = ["plain[- ]writing", "slop", "slop-lint", "ai slop", "gradient of middle", "prose", "readme", "wording", "copy ?edit", "rewrite (the )?(text|copy|readme|post|page)", "tighten", "reads? (like|as) ai", "P-[A-Z]+(-[A-Z]+)*", "commit messages?", "status reports?", "clickbait", "claude speak"]
+route_hint = "reviewing or rewriting text a person will read (a README, post, guide page, report, UI copy, a Markdown file, a commit or merge request description) against the plain-writing rules, and checking that a rewrite kept every fact, are writing; whether documentation matches the code is docs-check; rules files, CLAUDE.md and memory as instructions to a model are rules; how Claude Code works is claude-code-docs; what a past session wrote is sessions or mike; the repository's code is code"
+cite = "`path:line` of the span, with the rule id (P-QUOTABLE) and the exact text"
+instructions = "instructions.md"
+state_key = "${WRITING_ROOT}"
+acts = [
+  "prose.save (writes a whole prose file)",
+  "prose.replace (replaces text in a prose file)",
+  "repo.edit, repo.write and repo.run (edits files and runs programs in the repository)",
+]
+
+[[settings]]
+key = "WRITING_ROOT"
+about = "the repository holding the text and its source material; found from the folder the agent works in"
+detect = ["git", "rev-parse", "--show-toplevel"]
+default = "."
+
+[[settings]]
+key = "WRITING_RULES"
+about = "the Markdown file of plain-writing rules the investigator reviews and rewrites against (rule ids, grading, fixes); the default is the kit's own rules/plain-writing.md, and a file of your own rules replaces it"
+default = "${KIT_DIR}/rules/plain-writing.md"
+
+[[settings]]
+key = "WRITING_LINT_RULES"
+about = "optional: a rules file for the slop-lint program itself (its --rules option); empty uses slop-lint's built-in rules"
+default = ""
+
+[[sources]]
+kind = "module"
+name = "prose"
+module = "prose.mjs"
+api = "api.d.ts"
+
+# The caller's repository, to read the source material a text describes and, when the caller asked for a change, to edit.
+# Credentials and build output are never read.
+[[sources]]
+kind = "folder"
+name = "repo"
+path = "${WRITING_ROOT}"
+about = "the repository the text lives in, and the code and docs its facts come from"
+exclude = [
+  "target/**", "**/target/**", "node_modules/**", "**/node_modules/**", ".git/**", "dist/**", "build/**",
+  "*.env", ".env*", "*token*", "*secret*", "*credential*", "*passw*", "*.pem", "*.key", "id_rsa*", "id_ed25519*",
+  "oauth*", "auth.json", "hosts.yml", "*cookie*", "*.sqlite*", "*.db", ".netrc",
+]
+
+[[roles]]
+name = "reviewer"
+when = "a request to review, check, grade or proofread text a person will read, or to say whether it reads as AI-written"
+patterns = ["^(please )?(review|check|proofread|audit|grade|lint|critique)\\b", "\\b(ai slop|reads? (like|as) ai|slop-lint|plain[- ]writing)\\b", "\\bdoes (this|it|the \\w+) (pass|read)\\b"]
+instructions = "roles/reviewer.md"
+
+[[roles]]
+name = "rewriter"
+when = "a request to rewrite, tighten, fix, shorten or copy-edit text a person will read, or to apply review findings to it"
+patterns = ["^(please )?(rewrite|tighten|reword|rephrase|shorten|copy[- ]?edit|fix|clean up|de-?slop)\\b", "\\bremove the ai (tells|slop)\\b"]
+instructions = "roles/rewriter.md"

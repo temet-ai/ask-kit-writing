@@ -1,0 +1,14 @@
+{
+  "about": "Kinds of question agents answer by hand about prose: review text against the rules and name the rule, find which sentences break which rule, read the structure of a page, check a README, check landing and UI copy for lines that manage the reader. The file questions are put to the two fixtures in bench/fixtures, so run the bench from the kit's folder (relative paths are read from the folder the agent works in). Expectations were checked against the lint's output on those files, with the kit's default rules file.",
+  "questions": [
+    { "id": "review-readme", "q": "Review bench/fixtures/sample-readme.md against the plain-writing rules. Which rule ids does it break, and on which lines?", "expect": ["P-NOT-X-BUT-Y", "P-TRIAD", "P-MANAGED-FEELING", "\\b19\\b"] },
+    { "id": "name-the-pattern", "q": "What is the pattern in the sentence \"it is not a tool, but a platform\" called in the plain-writing rules, and how is it fixed?", "expect": ["P-NOT-X-BUT-Y", "state|claim|denied half"] },
+    { "id": "managed-feeling", "q": "Does the line \"No card needed. Try it on your own land.\" on a sign-up page break a plain-writing rule? Which id, and what is the fix?", "expect": ["P-MANAGED-FEELING", "[Dd]elete|fact|terms"] },
+    { "id": "page-structure", "q": "What are the sections of bench/fixtures/sample-readme.md, and which section has the most words?", "expect": ["Messages That Matter", "Install", "Configure", "Pricing"] },
+    { "id": "slogan-headings", "q": "Which headings in bench/fixtures/sample-readme.md read as slogans or teasers, and under which rule id?", "expect": ["Messages That Matter", "P-SLOGAN-HEADING"] },
+    { "id": "readme-passes", "q": "Does bench/fixtures/clean-readme.md pass the mechanical plain-writing checks? Say how many findings it has and what its sections are.", "expect": ["PASS|no findings|0 findings", "Install", "Usage", "Limits"] },
+    { "id": "lint-shot", "do": "lint", "params": { "file": "bench/fixtures/sample-readme.md", "grade": "block,fix" }, "expect": ["P-NOT-X-BUT-Y", "P-TRIAD", "P-AI-VOCAB", "P-MANAGED-FEELING"] },
+    { "id": "structure-shot", "do": "structure", "params": { "file": "bench/fixtures/clean-readme.md" }, "expect": ["Install", "Limits", "ownWords"] },
+    { "id": "compare-shot", "do": "compare", "params": { "original": "bench/fixtures/clean-readme.md", "rewrite": "bench/fixtures/clean-readme.md" }, "expect": ["facts kept"] }
+  ]
+}
