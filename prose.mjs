@@ -408,6 +408,31 @@ export function make({ settings = {}, push = () => {}, cwd, act, kitDir }) {
     return JSON.parse(r.out);
   }
 
+  const LINT_LEVEL = { info: 0, warn: 1, error: 2 };
+
+  /**
+   * slop-lint's own verdict on a document, the way `slop-lint --fail-on <level>` decides it: the findings at or above
+   * `failOn` (info, warn or error; default error). The kit's grading table is not applied; this is the program's gate.
+   */
+  async function gate(ref, o = {}) {
+    const failOn = o.failOn ?? "error";
+    if (!(failOn in LINT_LEVEL)) throw new Error("failOn must be info, warn or error");
+    const d = load(ref, o.name);
+    const raw = await slopLint(d.text, /\.(md|markdown|html?)$/i.test(d.name) ? d.name : "text.md");
+    const findings = raw
+      .filter((x) => (LINT_LEVEL[x.severity] ?? 0) >= LINT_LEVEL[failOn])
+      .sort((a, b) => a.line - b.line || a.col - b.col)
+      .map((x) => ({ id: x.id, line: x.line, col: x.col, severity: x.severity, span: clip(mask(String(x.match ?? "")), 140), why: mask(x.message), fix: x.fix ?? "" }));
+    return { file: d.file ? tilde(d.file) : null, failOn, ok: !findings.length, findings, belowFailOn: raw.length - findings.length };
+  }
+
+  /** The gate's result as lines a person reads. */
+  function gateText(r) {
+    const name = r.file ?? "the text";
+    if (r.ok) return `slop-lint (fails on ${r.failOn}): ${name} passes.`;
+    return [`slop-lint (fails on ${r.failOn}): ${r.findings.length} finding(s) in ${name}. Fix each:`, ...r.findings.map((f) => `line ${f.line}:${f.col} ${f.id} (${f.severity}): "${f.span}". ${f.why}${f.fix ? ` Fix: ${f.fix}` : ""}`)].join("\n");
+  }
+
   const FM_TEXT = ["title", "description", "summary", "summary1", "summary2", "summary3", "subtitle", "tagline", "lede", "excerpt", "deck", "agentLine"];
 
   /**
@@ -970,5 +995,5 @@ export function make({ settings = {}, push = () => {}, cwd, act, kitDir }) {
     return { replaced: n, ...(await afterWrite(f, before, after)) };
   }
 
-  return { act: canAct, kinds: () => KINDS, ruleset, rules, text, read, parse: (ref) => { const d = load(ref); const p = parse(d.text); return { lines: p.lines.length, frontmatter: p.frontmatter, blocks: p.blocks.map(({ type, line, end, level, lang, rows }) => ({ type, line, end, level, lang, rows })) }; }, lint, structure, compare, diffScope, save, replace };
+  return { act: canAct, kinds: () => KINDS, ruleset, rules, text, read, gate, gateText, parse: (ref) => { const d = load(ref); const p = parse(d.text); return { lines: p.lines.length, frontmatter: p.frontmatter, blocks: p.blocks.map(({ type, line, end, level, lang, rows }) => ({ type, line, end, level, lang, rows })) }; }, lint, structure, compare, diffScope, save, replace };
 }

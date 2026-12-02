@@ -58,6 +58,11 @@ declare const prose: {
   /** The blocks of a Markdown text with line numbers: heading, para, li, quote, table, code, comment, rule; code, tables and frontmatter are never prose. */
   parse(ref: string): { lines: number; frontmatter: { start: number; end: number; fields: { key: string; value: string; line: number }[] } | null; blocks: { type: string; line: number; end: number; level?: number; lang?: string; rows?: number }[] };
 
+  /** slop-lint's own verdict, as `slop-lint --fail-on <failOn>` decides it (default error): the findings at or above that severity. The kit's grading table is not applied. */
+  gate(ref: string, o?: { failOn?: "info" | "warn" | "error" }): Promise<{ file: string | null; failOn: string; ok: boolean; findings: { id: string; line: number; col: number; severity: string; span: string; why: string; fix: string }[]; belowFailOn: number }>;
+  /** A gate result as lines a person reads. */
+  gateText(r: object): string;
+
   /**
    * Run slop-lint on the text (and on frontmatter title, summary and description, which it skips), grade each finding and group them.
    * `mechanical` is REVISE when any finding is graded block. It covers the lint's rules only. `toConfirm` counts blocks whose id needs a reader's

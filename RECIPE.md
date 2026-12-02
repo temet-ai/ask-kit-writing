@@ -41,7 +41,7 @@ returning `lint`, `structure`, `compare`, `diffScope`, `text`, `read`, `parse`, 
 - `diffScope` diffs by line and marks each changed hunk named (a finding's line is inside it, or its span is in the text
   it removed), unnamed, or a re-wrap.
 
-Scripts `review`, `lint`, `structure`, `compare` and `diff-scope` call these. The rules file `rules/plain-writing.md`; skills `review`, `rewrite`,
+Scripts `review`, `lint`, `gate` (slop-lint's own verdict at `--fail-on` severity, no grading table), `structure`, `compare` and `diff-scope` call these. The rules file `rules/plain-writing.md`; skills `review`, `rewrite`,
 `readme`, `commit-message`, `status-report`, `ui-copy`; roles `reviewer` and `rewriter`. `instructions.md`: start from a
 script, read the whole document first, confirm candidates before keeping them, never invent a fact, review text in
 the owner's voice but leave its rewriting to the caller, run `compare` and `diff-scope` before a rewrite is answered.
