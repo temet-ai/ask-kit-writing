@@ -15,10 +15,12 @@ Questions from its bench, of the kinds agents answer by hand about prose:
 
 ## Install
 
-You need [ask-kit](https://github.com/temet-ai/ask-kit#set-it-up), Node.js, and `slop-lint` and `claim-diff` on
-your PATH. Both programs are in the `tools` folder of the temet-writing repository. Without `slop-lint`, `lint` and
-`review` stop with an error that says so and `gate` says the check did not run; without `claim-diff`, `compare`
-checks the lists of facts only.
+You need [ask-kit](https://github.com/temet-ai/ask-kit#set-it-up), Node.js and [uv](https://docs.astral.sh/uv/).
+The kit carries its two programs in `tools/`: `slop-lint` finds the patterns, and `claim-diff` lists the claims a
+rewrite added or dropped. Both are Python packages. The first call builds each one's environment with `uv sync`
+(uv fetches Python 3.13 if it is missing), and later calls run them directly. `tools/check.sh` runs their tests.
+If the build fails, `lint` and `review` stop with an error that says so, `gate` says the check did not run, and
+`compare` checks the lists of facts only.
 
 Two settings, both optional: `WRITING_RULES` is the Markdown rules file the investigator reads (default: the kit's own
 `rules/plain-writing.md`), and `WRITING_LINT_RULES` is a rules file for `slop-lint` itself (default: its built-in rules).
@@ -43,7 +45,7 @@ Restart your agents so `ask` lists `writing`. A path in a question is read from 
 
 | | |
 |---|---|
-| Scripts | `review` (graded findings, outline and numbers in one call), `lint` (the findings by rule id with PASS or REVISE on the lint's rules), `gate` (slop-lint's own pass or fail at a severity, `slop-lint --fail-on error` as one call; `fail=true` exits 1, for a check before a push; without slop-lint it says the check did not run and passes), `structure` (sections, words per section, sentence lengths, repeats, heading shapes, bold and list density), `compare` (which numbers, names, paths, links and code a rewrite lost or added, plus `claim-diff`), `diff-scope` (which changed lines no finding named) |
+| Scripts | `review` (graded findings, outline and numbers in one call), `lint` (the findings by rule id with PASS or REVISE on the lint's rules), `gate` (slop-lint's own pass or fail at a severity, `slop-lint --fail-on error` as one call; `fail=true` exits 1, for a check before a push; when slop-lint cannot run it says the check did not run and passes), `structure` (sections, words per section, sentence lengths, repeats, heading shapes, bold and list density), `compare` (which numbers, names, paths, links and code a rewrite lost or added, plus `claim-diff`), `diff-scope` (which changed lines no finding named) |
 | Rules file | `rules/plain-writing.md`: the rules, the ids and the grading table; read with `prose.ruleset()` |
 | Skills | `review`, `rewrite`, `readme`, `commit-message`, `status-report`, `ui-copy`: playbooks the investigator loads when the job calls for one |
 | Roles | `reviewer` for requests to review, check or grade text; `rewriter` for requests to rewrite, tighten or fix it |

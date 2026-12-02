@@ -1,0 +1,485 @@
+# slop-lint rules. Each rule is keyed by a pattern id from the plain-writing rules (rules/plain-writing.md in this kit).
+#
+#   kind: regex       patterns run on one block of prose at a time (case-insensitive unless case_sensitive)
+#   kind: structural  a Python check in structural.py, with its thresholds under params
+#   scope: any | prose | heading   (prose means not a heading)
+#   judgement: true   a rule catches only part of the pattern; the writing kit's reviewer covers the rest
+#   {AP}              stands for an apostrophe, straight or curly
+version: 1
+rules:
+  # ------------------------------------------------------------ structure
+  - id: P-NOT-X-BUT-Y
+    severity: error
+    message: 'Contrast frame "{match}": it denies a claim nobody made, then supplies the real one.'
+    fix: State the claim directly. Drop the denied half.
+    patterns:
+      - '\bnot (?:just|only|merely|simply)\b'
+      - '\b(?:is|are|was|were)?n{AP}t (?:just|only|merely|simply)\b'
+      - '\b(?:more|better|bigger) than (?:just|only|merely|simply)\b'
+      - '\b(?:it|this|that|they|these|those|there)(?:{AP}s|{AP}re| is| are| was| were)? ?(?:isn{AP}t|aren{AP}t|wasn{AP}t|weren{AP}t|doesn{AP}t|don{AP}t|didn{AP}t|not|is not|are not|does not|do not)\b[^.!?;\n]{2,80}[,;—]\s*(?:but|it|they|that|this|instead|rather)\b'
+      - '\bnot because\b[^.!?\n]{3,80}\bbut (?:because|since)\b'
+      - '\b(?:rather|instead) than\b[^.!?\n]{2,60}[,;] (?:it|they|we|this)\b'
+      - '\bno [\w-]+(?: [\w-]+)?,(?: and)? no [\w-]+(?:,? (?:just|only|but) )?'
+  - id: P-NOT-X-BUT-Y
+    severity: info
+    message: 'Plain contrast ("{match}"). Fine in an instruction; a tell when it opens a claim.'
+    fix: If the denied half is something nobody claimed, drop it and state the claim.
+    patterns:
+      - '\bnot (?:a |an |the )?[\w-]+(?: [\w-]+){0,3}, but\b'
+      - '\bnot (?:a |an |the )?[\w-]+ but (?:a |an |the )?[\w-]+'
+      - ', not (?:a |an |the |just |only )?[\w-]+(?: [\w-]+){0,3}(?=[.!?;]|$)'
+    judgement: true
+
+  - id: P-COLON-REVEAL
+    severity: error
+    message: 'A colon sets up a reveal ("{match}").'
+    fix: Say the point in the sentence itself, with no set-up.
+    patterns:
+      - '\b(?:here{AP}s|here is|this is|that is|that{AP}s) (?:the|what|why|how|where|when)\b[^.!?:\n]{0,50}:'
+      - '\b(?:the (?:catch|result|truth|problem|answer|fix|kicker|upshot|twist|point|difference|trick|secret|reality|goal|idea|key|rule|insight|lesson|takeaway|bottom line)|one (?:thing|word|rule|question)|the (?:real|actual|honest) \w+)\s*:\s'
+      - '\bthe \w+(?: \w+){0,2} (?:is|was|are|were) (?:simple|clear|this|the same|straightforward|obvious)\s*:'
+    judgement: true
+  - id: P-COLON-REVEAL
+    severity: info
+    kind: structural
+    check: colon_clause
+    params: {min_left: 4, max_right: 8}
+    message: 'A full clause, a colon, then a short payoff.'
+    fix: Join the two halves into one sentence, or turn the payoff into its own plain statement.
+    scope: prose
+    judgement: true
+
+  - id: P-QUOTABLE
+    severity: error
+    message: 'A sentence built to be quoted ("{match}"): it compresses a claim into a neat payoff.'
+    fix: Say what the thing does, with the actual number or name. Cut the "instead of many" framing.
+    patterns:
+      - '\bwhat would (?:otherwise|normally|usually|typically) (?:take|be|need|require|cost)\b'
+      - '\b(?:one|a single) [\w-]+(?: [\w-]+)? (?:instead of|rather than|replaces?|in place of) (?:a dozen|dozens|several|many|hundreds|ten|twenty|\d+)\b'
+      - '\bonly what (?:matters|you need|it prints|is needed|counts|is relevant|comes back|changes)\b'
+      - '\b(?:replaces|replacing|collapses?|condenses?|distills?|boils? down) (?:a dozen|dozens of|hundreds of|\d+|many|several|all) \w+'
+      - '\bdoes (?:the work of|what would)\b'
+      - '\bnothing (?:more|less|else)[.,;]'
+      - '\bnothing more,? nothing less\b'
+      - '\b(?:the )?best of both worlds\b'
+      - '\b(?:everything|all) you need,? (?:and )?(?:nothing|none)\b'
+    judgement: true
+
+  - id: P-SHORT-PUNCH
+    severity: warn
+    kind: structural
+    check: short_punch
+    params: {max_words: 4, after_words: 10}
+    message: 'A very short closing sentence after a long one ({words} words), written for effect.'
+    fix: Fold it into the sentence before, or cut it if it only repeats the point.
+    judgement: true
+
+  - id: P-TEASER
+    severity: warn
+    kind: structural
+    check: hypophora
+    params: {max_words: 7}
+    message: 'A short question answered at once ("{question}").'
+    fix: Make the statement. Ask a question only when the reader has to answer it.
+    scope: prose
+
+  - id: P-TRIAD
+    severity: error
+    message: 'Three parallel items built the same way ("{match}").'
+    fix: Keep the one or two items that are true and specific. Say what each one is, or write it as a plain sentence.
+    patterns:
+      - '\b(your|our|their|its|each|every) [\w-]+(?: [\w-]+)?, \1 [\w-]+(?: [\w-]+)?,? (?:and |or )?\1 [\w-]+'
+      - '\bfirst [^,.;]{3,40}, then [^,.;]{3,40}, (?:and )?then\b'
+    judgement: true
+  - id: P-TRIAD
+    severity: error
+    kind: structural
+    check: triad
+    params: {short_block_words: 20}
+    words: [fast, faster, simple, simpler, smart, smarter, clear, clearer, easy, easier, safe, safer, secure, reliable, flexible, powerful, light, clean, quick, quicker, cheap, cheaper, better, bolder, sharper, stronger, smoother, accurate, relevant, actionable, scalable, trusted, seamless, focused, speed, trust, clarity, control, confidence, insight, insights, outcomes, decisions, results, answers, growth, value, impact, innovation, efficiency, quality, safety, plan, track, build, ship, learn, grow, measure, decide, connect, create, discover, deliver, optimise, optimize, automate, analyse, analyze, monitor, manage, collaborate]
+    message: 'Three abstract items in a row ({items}).'
+    fix: Keep the one or two items that are true and specific. Name what each one is.
+    judgement: true
+
+  - id: P-PARTICIPLE-TAIL
+    severity: warn
+    message: 'A participle clause trails the sentence ("{match}") and adds a claim of significance.'
+    fix: End the sentence at its main verb. If the tail carries a fact, give it its own sentence with a subject.
+    patterns:
+      - ', (?:highlighting|ensuring|underscoring|showcasing|reflecting|demonstrating|emphasi[sz]ing|enabling|allowing|fostering|contributing to|paving|reinforcing|illustrating|signaling|signalling|cementing|solidifying|empowering|helping to)\b'
+
+  - id: P-BALANCE
+    severity: warn
+    message: 'A balancing frame ("{match}") promises both sides without taking one.'
+    fix: Name the one case that applies, or write two separate statements.
+    patterns:
+      - '\bwhether you(?:{AP}re| are)\b[^.!?\n]{2,60}\bor\b'
+      - '\bon (?:the )?one hand\b'
+      - '(?:^|(?<=[.!?]\s))(?:while|although|though) [^,.!?\n]{5,80}, [^.!?\n]{5,}'
+    judgement: true
+
+  - id: P-SIGNPOST
+    severity: error
+    message: 'Signpost "{match}": it announces what comes next instead of saying it.'
+    fix: Delete the announcement and begin with the content.
+    patterns:
+      - '\b(?:let{AP}s|let us) (?:take a look|look at|dive|break|unpack|explore|walk through|jump|get started|start|begin|talk about|go through|examine|discuss|cover)\b'
+      - '\b(?:in this (?:section|post|article|guide|document|chapter|readme)|this (?:section|post|article|guide|document|page|readme) (?:will|covers|explains|describes|walks|shows|outlines))\b'
+      - '\b(?:below (?:is|are|you{AP}ll find)|as (?:we|you){AP}ll see|as mentioned (?:above|earlier|previously)|as discussed (?:above|earlier)|read on|keep reading|without further ado|stay tuned|what follows)\b'
+      - '\b(?:first|next|now), (?:we{AP}ll|let{AP}s|we will)\b'
+      - '\b(?:we|i){AP}ll (?:start|begin|cover|walk|break)\b'
+      - '\blet me (?:explain|walk|break|show|start|be clear)\b'
+      - '(?:^|(?<=[.!?]\s))here{AP}s (?:how|what|why|a |the |an |everything|my|your|where|when|who|something)'
+      - '\bhere{AP}s the thing\b'
+      - '(?:^|(?<=[.!?]\s))(?:so|now|well|okay|alright),\s'
+      - '\bunpack(?:ing)?\b'
+      - '(?:^|(?<=[.!?]\s))so (?:it|this|that|they|there) (?:is|isn{AP}t|was|wasn{AP}t|means|does|doesn{AP}t)\b'
+
+  - id: P-RESTATE
+    severity: error
+    message: 'Restating closer "{match}".'
+    fix: Delete the sentence. If the paragraph needs it to make sense, the paragraph is the problem.
+    patterns:
+      - '\bin other words\b'
+      - '\bto put it (?:simply|another way|differently|plainly)\b'
+      - '\b(?:put|said|stated) (?:simply|differently|another way)\b'
+      - '\bthat is to say\b'
+      - '\bto (?:sum up|summari[sz]e|recap|wrap up|conclude)\b'
+      - '\bin (?:summary|short|essence|conclusion|a nutshell|brief)\b'
+      - '(?:^|(?<=[.!?]\s))(?:overall|ultimately|all in all|in the end),\s'
+      - '\bat the end of the day\b'
+      - '\bthe (?:upshot|takeaway|bottom line)\b'
+    judgement: true
+  - id: P-RESTATE
+    severity: warn
+    kind: structural
+    check: repeat_content
+    params: {min_shared: 3, ratio: 0.5}
+    message: 'This sentence repeats the content words of an earlier one ({shared}).'
+    fix: Cut the repeat, or merge the two sentences.
+    judgement: true
+
+  - id: P-UNIFORM-RHYTHM
+    severity: info
+    kind: structural
+    check: uniform_rhythm
+    params: {min_words: 4, min_sentences: 3, cv_limit_4: 0.25, cv_limit_3: 0.15}
+    message: '{n} sentences of near-equal length (mean {mean} words, spread {cv}).'
+    fix: Vary the length. Join short facts, split the one long claim, or turn parallel lines into a list.
+    judgement: true
+
+  - id: P-EMDASH-ASIDE
+    severity: error
+    message: 'Dash used as an aside or pivot ("{match}").'
+    fix: Split into two sentences, use a comma or brackets, or cut the aside.
+    patterns:
+      - '(?<=\S)[ \t]*—[ \t]*(?=\S)'
+      - '(?<=\w)[ \t]+(?:--|–)[ \t]+(?=\w)'
+
+  # ---------------------------------------------------------------- words
+  - id: P-AI-VOCAB
+    severity: error
+    message: 'Word "{match}" is over-used in machine prose.'
+    fix: Use the plain word, or the specific thing it stands for.
+    patterns:
+      - '\b(?:delv(?:e|es|ed|ing)|tapestry|underscor(?:e|es|ed|ing)|pivotal|robust|seamless(?:ly)?|landscape|intricate|nuanced|multifaceted|realm|vibrant|crucial|foster(?:s|ed|ing)?|garner(?:s|ed|ing)?|showcas(?:e|es|ed|ing)|bolster(?:s|ed|ing)?|meticulous(?:ly)?|interplay|leverag(?:e|es|ed|ing)|embark(?:s|ed|ing)?|harness(?:es|ed|ing)?|ever[- ]evolving|groundbreaking|transformative|holistic|paradigm|synerg(?:y|ies)|commendable)\b'
+
+  - id: P-STOCK-PHRASE
+    severity: error
+    message: 'Stock phrase "{match}".'
+    fix: Cut it. If a fact stood behind it, state the fact.
+    patterns:
+      - '\bin today{AP}s (?:[\w-]+ ){0,2}(?:world|landscape|era|age|market)\b'
+      - '\bin an? (?:ever|rapidly)[- ][\w-]+ (?:world|landscape)\b'
+      - '\bit(?:{AP}s| is) (?:important|worth|crucial|essential) to (?:note|remember|mention|understand|recogni[sz]e)\b'
+      - '\bworth (?:noting|mentioning|remembering|pointing out)\b'
+      - '\bit should be noted\b'
+      - '\bneedless to say\b'
+      - '\bwhen it comes to\b'
+      - '\bplays? an? (?:crucial|vital|key|pivotal|important|significant) role\b'
+      - '\bdive (?:deep )?into\b|\bdeep dive\b'
+      - '\bshed(?:s|ding)? light on\b'
+      - '\bpav(?:e|es|ing) the way\b'
+      - '\ba (?:wide|broad|vast|diverse) (?:range|array|variety|spectrum) of\b'
+      - '\b(?:myriad|plethora) of\b'
+      - '\blook no further\b'
+      - '\bbuckle up\b|\bstrap in\b'
+      - '\bfirst and foremost\b|\blast but not least\b'
+      - '\bat (?:its core|the heart of)\b'
+      - '\bkey takeaways?\b'
+      - '\beach and every\b'
+      - '\bnavigat(?:e|es|ing) the (?:complexit\w+|landscape|world|challenges)\b'
+      - '\bin the (?:realm|world) of\b'
+
+  - id: P-FILLER
+    severity: warn
+    message: 'Filler "{match}".'
+    fix: Use the short form ("to", "because", "before", "use").
+    patterns:
+      - '\bin order to\b'
+      - '\bmake use of\b|\bgive rise to\b|\bdue to the fact that\b|\bthe fact that\b'
+      - '\ba number of\b|\bis able to\b|\bhas the ability to\b|\bat this point in time\b'
+      - '\bin the event that\b|\bfor the purpose of\b|\bwith regard to\b|\bwith respect to\b|\bprior to\b'
+      - '\butili[sz](?:e|es|ed|ing)\b|\bcommenc(?:e|es|ed|ing)\b'
+
+  - id: P-ABSTRACT-NOUN
+    severity: warn
+    message: 'Abstract noun in "{match}".'
+    fix: Replace the abstraction with the thing it names, or with a verb.
+    patterns:
+      - '\b(?:the )?(?:power|art|magic|beauty|joy|promise|rise|future|science|essence) of\b'
+      - '\bactionable insights?\b|\bdata[- ]driven\b|\bsingle source of truth\b|\bvisibility into\b'
+      - '\b(?:clarity|confidence|visibility|alignment) (?:on|around|in|across)\b'
+    judgement: true
+  - id: P-ABSTRACT-NOUN
+    severity: warn
+    kind: structural
+    check: abstract_density
+    params: {min_hits: 2, density: 0.06, hard_hits: 4}
+    words: [experience, experiences, solution, solutions, journey, journeys, ecosystem, ecosystems, landscape, insight, insights, capability, capabilities, workflow, workflows, clarity, confidence, visibility, alignment, efficiency, productivity, innovation, transformation, optimisation, optimization, scalability, reliability, resilience, simplicity, flexibility, agility, synergy, paradigm, strategy, strategies, potential, opportunity, opportunities, excellence, engagement, empowerment, collaboration, integration, orchestration, momentum, mindset, empowerment, enablement, intelligence, intuition, ambition, aspiration, vision, mission, purpose, impact, outcomes, outcome, success, growth, performance, value, quality, approach, methodology, framework, infrastructure, touchpoints, stakeholders, synergies, learnings, takeaways]
+    message: '{n} abstract nouns in {words} words ({list}).'
+    fix: Replace each with the thing it names, or with a verb and a subject.
+    judgement: true
+
+  - id: P-COPULA-AVOID
+    severity: warn
+    message: '"{match}" where "is" would do.'
+    fix: Use "is", "are" or "has".
+    patterns:
+      - '\b(?:serves?|serving|stands?|standing|acts?|functions?) as (?:a|an|the)\b'
+      - '\bboasts?\b|\bboasting\b'
+
+  - id: P-INTENSIFIER
+    severity: warn
+    message: 'Intensifier "{match}" adds volume, not information.'
+    fix: Delete it. If the claim needs it to be believed, add the evidence.
+    patterns:
+      - '\b(?:truly|incredibly|extremely|absolutely|genuinely|deeply|fundamentally|literally|remarkably|exceptionally|insanely|dramatically|massively|vastly|really|very)\b(?=\s+[a-z])'
+
+  - id: P-HEDGE
+    severity: warn
+    message: 'Hedge "{match}".'
+    fix: State it flat if you know it. If you do not know, say what you do not know and why.
+    patterns:
+      - '\b(?:might|may|could|can) (?:potentially|possibly|perhaps|well)\b'
+      - '\b(?:arguably|presumably|conceivably|somewhat)\b'
+      - '\bit (?:seems|appears) (?:that|to|like)\b'
+      - '\b(?:tends? to|in some cases|in many cases|to (?:some|a certain) extent|may or may not|generally speaking|more or less)\b'
+      - '\b(?:one|some) (?:could|might) (?:argue|say)\b|\bit could be argued\b'
+      - '\b(?:can|may) (?:sometimes|often|occasionally)\b'
+
+  - id: P-HEDGE
+    severity: error
+    message: '"{match}" marks a state as temporary without saying until when.'
+    fix: State what is true. If it will change, say what changes it and when.
+    patterns:
+      - '\bfor now\b|\bfor the time being\b|\bat this (?:stage|point in time)\b|\bat the moment\b|\bfor the foreseeable future\b'
+
+  - id: P-STOCK-PHRASE
+    severity: error
+    message: 'Candour marker "{match}": it implies the rest was not honest.'
+    fix: Delete it. Say the thing.
+    patterns:
+      - '\bhonest(?:ly)?\b|\bfrankly\b|\bcandid(?:ly)?\b|\bto be fair\b|\bfull transparency\b|\bupfront\b|\bto be frank\b'
+
+  # ---------------------------------------------------- claims and stance
+  - id: P-SIGNIFICANCE
+    severity: error
+    message: 'Significance claim "{match}".'
+    fix: Say what happened and let the reader decide whether it matters.
+    patterns:
+      - '\b(?:is|are|was|were|stands?|serves?) (?:a|an) (?:testament|reminder|beacon|symbol|cornerstone|hallmark)\b'
+      - '\bmarks? (?:a|an|the) (?:\w+ )?(?:shift|milestone|turning point|moment|step|leap)\b'
+      - '\breflects? (?:a )?(?:broader|wider|larger|growing|deeper)\b'
+      - '\b(?:pivotal|key|crucial|vital|significant) (?:role|moment|step|shift|milestone)\b'
+      - '\bturning point\b|\bwatershed\b|\bleaves? (?:a )?(?:lasting|indelible) (?:mark|impact|impression)\b'
+      - '\bunderscor\w+ (?:the )?(?:importance|significance|need)\b|\bthe importance of\b|\bgrowing (?:importance|need|demand)\b'
+      - '\ba testament to\b'
+
+  - id: P-PUFFERY
+    severity: error
+    message: 'Marketing word "{match}".'
+    fix: Replace it with a fact about what the product does, or cut the sentence.
+    patterns:
+      - '\b(?:cutting[- ]edge|state[- ]of[- ]the[- ]art|game[- ]chang(?:er|ing)|revolutioni[sz]e\w*|revolutionary|next[- ]level|world[- ]class|best[- ]in[- ]class|supercharg\w+|unlock(?:s|ed|ing)?|unleash\w*|elevat(?:e|es|ed|ing)|empower(?:s|ed|ing)?|streamlin\w+|effortless(?:ly)?|innovative|battle[- ]tested|blazing(?:ly)?[- ]fast|lightning[- ]fast|turnkey|mission[- ]critical|delight(?:s|ed|ing|ful)?|bespoke|industry[- ]leading|powerful|scalable|one[- ]stop|at your fingertips|reimagin\w+|redefin\w+|intuitive|simple yet powerful)\b'
+      - '\btake (?:\w+ )?to the next level\b|\bthe future of\b'
+    judgement: true
+
+  - id: P-SOFTWARE-AS-PERSON
+    severity: error
+    message: 'Software with a mind ("{match}").'
+    fix: Say what the software does, as an action on data ("stores", "sends", "shows"). Leave out knowing and caring.
+    patterns:
+      - '\b(?:it|mike|ask-kit|tether|the (?:app|tool|platform|product|system|dashboard|service|model|agent|assistant|software|engine|forecast|kit)) (?:also )?(?:understands|knows|thinks|wants|learns|remembers|forgets|hears|listens|cares|feels|sees everything|has your back|watches over|looks after|takes care of|figures out|speaks|talks|loves|hates|believes|decides for you|works for you|works with you|guides you|walks you through|meets you|gets you|gets it|stands (?:by|with)|treats)\b'
+      - '\b(?:it|the (?:app|tool|platform|product|system|dashboard|service|assistant|engine)) (?:adapts|grows|evolves) (?:to|with) you\b'
+      - '\bworks (?:the way|like) you (?:do|think|work)\b|\bunderstands (?:your|you)\b|\bknows (?:your|what you)\b|\blistens to (?:you|your)\b'
+    judgement: true
+  - id: P-SOFTWARE-AS-PERSON
+    severity: warn
+    message: 'Software as a helper that hands you things ("{match}").'
+    fix: Say what the product shows or sends, and where the reader finds it.
+    patterns:
+      - '\b(?:it|mike|ask-kit|tether|the (?:app|tool|platform|product|system|dashboard|service|assistant|engine)) (?:[\w-]+ ){0,6}?(?:and )?(?:gives|hands|tells|helps|keeps|spares|saves) you\b'
+      - '\band (?:gives|hands) you\b'
+    judgement: true
+
+  - id: P-INSIDER-TERM
+    severity: warn
+    message: 'Writer''s shorthand ("{match}"): an issue number, ticket key or commit hash the reader may not have.'
+    fix: Say what the thing is in words the reader has. Keep an id only where the reader will click or type it, next to the plain name.
+    patterns:
+      - '(?<![\w&/])#\d{1,6}\b'
+      - '\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b'
+    judgement: true
+
+  - id: P-VAGUE-ATTRIBUTION
+    severity: error
+    message: 'Unnamed source "{match}".'
+    fix: Name the source with a link, or drop the claim.
+    patterns:
+      - '\b(?:experts|critics|observers|analysts|researchers|commentators|industry experts) (?:say|believe|argue|suggest|note|agree|claim)\b'
+      - '\b(?:it is|it{AP}s) (?:widely|generally|commonly) (?:believed|known|accepted|recogni[sz]ed|considered)\b'
+      - '\bmany (?:believe|consider|argue|see)\b|\baccording to (?:some|many|experts)\b|\bsome (?:say|believe|argue)\b'
+
+  - id: P-SPECIFICITY-THEATRE
+    severity: warn
+    message: 'Precise-sounding but unsourced detail: "{match}".'
+    fix: Give the real number and where it came from, or say "some" or "most" without dressing it up.
+    patterns:
+      - '\b(?:a dozen|dozens of|hundreds of|thousands of|millions of|countless|a (?:handful|raft|slew) of|every single)\b'
+      - '\bin (?:just|only|under|less than) (?:a few|a couple of|\d+|one|two|three|five|ten) (?:seconds?|minutes?|clicks?|steps?|lines?)\b'
+      - '\b\d+(?:\.\d+)?(?:x|×|%) (?:faster|better|cheaper|smaller|fewer|quicker|easier)\b'
+    judgement: true
+
+  - id: P-ONE-QUESTION-REDUCTION
+    severity: error
+    message: 'Reduction to one question or one thing ("{match}").'
+    fix: List the several questions, or say which one you are answering and why.
+    patterns:
+      - '\b(?:it|this|everything|the whole (?:thing|problem)) (?:all )?(?:really )?(?:comes|boils) down to\b'
+      - '\bthe (?:one|only|real|single|big|key) (?:question|thing|issue|problem|test)\b'
+      - '\b(?:ask|answer) (?:yourself )?(?:one|a single) (?:simple )?question\b|\bone (?:simple )?question\b'
+      - '\bcomes down to (?:one|a single)\b'
+    judgement: true
+
+  - id: P-CHALLENGES-OUTLOOK
+    severity: error
+    message: 'Formula ending "{match}".'
+    fix: State the open problem with its details, or end the section where the content ends.
+    patterns:
+      - '\bdespite (?:these|its|the|such) (?:challenges|limitations|setbacks|obstacles|drawbacks)\b'
+      - '\bfuture outlook\b|\blooking (?:ahead|forward|to the future)\b|\bthe future (?:looks|holds|is)\b'
+      - '\bchallenges? (?:remain|persist)\b|\bcontinues? to (?:evolve|grow|thrive)\b'
+
+  - id: P-UNSUPPORTED-CAVEAT
+    severity: warn
+    message: 'A doubt with no measured failure behind it ("{match}").'
+    fix: Say what failed, how often and how you saw it. Without that, cut the warning.
+    patterns:
+      - '\blooking just as (?:sure|confident|certain)\b'
+      - '\b(?:don{AP}t|do not) (?:blindly )?trust (?:the |its |any )?(?:answers?|output|results?|kit|model|ask)\b'
+    judgement: true
+  - id: P-UNSUPPORTED-CAVEAT
+    severity: info
+    message: 'A general doubt ("{match}"). It is shade unless a measured failure stands behind it.'
+    fix: Say what failed, how often and how you saw it. Without that, cut the warning.
+    patterns:
+      - '\b(?:can|may) (?:be wrong|hallucinate|make mistakes|be misleading|be unreliable)\b'
+      - '\bverify (?:the )?(?:answers|results|output)(?: yourself| before)\b'
+    judgement: true
+
+  # ------------------------------------------------------ reader-facing
+  - id: P-MANAGED-FEELING
+    severity: error
+    message: 'Managing the reader''s feelings ("{match}").'
+    fix: Delete it. State what the product does and what the reader can do next.
+    patterns:
+      - '\b(?:no (?:stress|worries|hassle|fuss|surprises|guesswork)|(?:stress|worry|hassle|guesswork)[- ]free|peace of mind|rest easy|sleep (?:easy|soundly|better)|take the (?:guesswork|stress|worry|pain) out|never (?:miss|worry|wonder|second[- ]guess)|stop (?:guessing|worrying|wondering|second[- ]guessing))\b'
+      - '\b(?:you{AP}re|you are) (?:in control|covered|not alone|in good hands)\b|\bwe{AP}ve got (?:you|your|this)\b'
+      - '\byou{AP}ll (?:love|feel|wonder how)\b|\bfeel (?:confident|in control|empowered|at ease|supported)\b|\bconfidence (?:you need|to)\b'
+      - '\bwithout (?:the )?(?:stress|worry|guesswork|hassle|headache)\b|\byou deserve\b|\bmade (?:simple|easy|effortless)\b'
+      - '\btake control\b|\b(?:give|gives|giving) you (?:the )?(?:confidence|clarity|control|power|freedom|peace)\b'
+      - '\bso you can (?:focus|relax|stop|finally|get back|sleep)\b|\bfocus on what matters\b|\bget back to (?:what matters|doing what)\b'
+      - '\b(?:worry less|(?:plan|decide|act) with confidence)\b'
+    judgement: true
+
+  - id: P-SYCOPHANCY
+    severity: error
+    message: 'Flattering opener "{match}".'
+    fix: Start with the answer.
+    patterns:
+      - '(?:^|(?<=[.!?]\s))(?:(?:great|good|excellent|fantastic|interesting|fair|sharp|important|insightful) (?:question|point|catch|idea|observation|call)|what a (?:great|fascinating|wonderful|fantastic|interesting)|that{AP}s (?:a )?(?:great|excellent|fantastic|fair|really good) (?:question|point|idea|catch))'
+      - '\byou{AP}re (?:absolutely|completely|totally|quite) right\b|\byou are (?:absolutely|completely|totally|quite) right\b'
+
+  - id: P-CHAT-FRAME
+    severity: error
+    message: 'Chat frame "{match}".'
+    fix: Remove the greeting and the sign-off. Begin and end with content.
+    patterns:
+      - '(?:^|(?<=[.!?]\s))(?:certainly|absolutely|of course|sure(?: thing)?)[!,]'
+      - '\bi{AP}d be (?:happy|glad) to\b|\bi would be (?:happy|glad) to\b|\bhappy to help\b'
+      - '\bi hope this helps\b|\bhope this helps\b|\blet me know if\b|\bwould you like me to\b'
+      - '(?:^|(?<=[.!?:]\s))(?:still|now) (?:digging|syncing|checking|looking|working|running|reading|investigating|searching)\b'
+      - '\bfeel free to\b|\bdon{AP}t hesitate to\b|\bas an ai\b|\bas a large language model\b'
+
+  - id: P-TEASER
+    severity: error
+    message: 'Teaser "{match}": the point is withheld.'
+    fix: Put the finding where the teaser is.
+    patterns:
+      - '\bwhat (?:the )?(?:records|data|numbers|results|logs|figures|benchmarks) (?:show|say|reveal|tell)\b'
+      - '\bwhat (?:happened|happens) next\b|\byou (?:won{AP}t|wouldn{AP}t|will not) believe\b|\bwait until you see\b|\bspoiler\b'
+      - '\bthe (?:surprising|hidden|uncomfortable|unexpected|shocking) (?:truth|answer|reason|result|cost|story)\b'
+      - '\b(?:changes|changed) everything\b'
+      - '\b(?:but )?(?:here{AP}s|there{AP}s) (?:the )?(?:kicker|catch|twist)\b|\bthe (?:kicker|twist)\b'
+      - '(?:^|(?<=[.!?]\s))here{AP}s why\b'
+      - '^(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\s+(?:[\w-]+\s+){0,2}(?:ways|things|reasons|tips|lessons|steps|secrets|mistakes|rules|tricks|ideas|habits|signs|myths|questions|hacks)\b'
+    judgement: true
+
+  - id: P-SLOGAN-HEADING
+    severity: error
+    message: 'Slogan-shaped heading "{match}".'
+    fix: Write a heading that states what the section covers, in sentence case.
+    scope: heading
+    patterns:
+      - '^(?:introducing|meet|say hello to|welcome to|discover|unlock|unleash|supercharge|elevate)\b'
+      - '^(?:the|a) (?:ultimate|complete|definitive|essential) guide\b|^(?:everything|all) you (?:need|should|ever) (?:to )?know\b'
+      - '^(?:built|designed|made|crafted|engineered) (?:for|to|with)\b'
+      - '^(?:stop|forget|ditch)\b[^.]{3,40}[.,]\s*(?:start|and|try|use)\b'
+      - '^why [^?]{3,60} matters\b'
+      - '^(?:your|the) [\w ]{2,25}, (?:your|the) '
+    judgement: true
+  - id: P-SLOGAN-HEADING
+    severity: warn
+    kind: structural
+    check: headline_shape
+    params: {title_case_words: 4}
+    message: 'Heading shape: {why}.'
+    fix: State the point of the section in one clause, in sentence case.
+    judgement: true
+  - id: P-SLOGAN-HEADING
+    severity: warn
+    kind: structural
+    check: standalone_headline
+    params: {max_words: 10}
+    message: 'A short line standing alone with two parallel halves ("{match}"), shaped like a headline.'
+    fix: Say the point as a sentence with a verb, or drop the line.
+    judgement: true
+
+  # ---------------------------------------------------------------- format
+  - id: P-FORMAT-NOISE
+    severity: warn
+    message: 'Decoration or formatting noise ("{match}").'
+    fix: Use plain text. Mark meaning with words, or use a glyph only where it carries information.
+    patterns:
+      - '[◆◇✦✧●○✨🚀💡🔥🎯⚡]'
+      - '^[ \t]*[-*][ \t]*[✅❌✔✘☑☒]'
+      - '[぀-ヿ一-鿿]'
+    source: original
+  - id: P-FORMAT-NOISE
+    severity: warn
+    message: 'Bold label opening a bullet ("{match}"): the inline-header list.'
+    fix: Write the bullet as a sentence, or use a table if the items have fields.
+    patterns:
+      - '^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\*\*[^*\n]{1,40}\*\*[ \t]*(?::|—|-)'
+    source: original

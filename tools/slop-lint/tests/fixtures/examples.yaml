@@ -1,0 +1,121 @@
+# One positive and one negative example per pattern id.
+# pos must produce the id. neg must not. suffix picks the reader (default .md).
+P-NOT-X-BUT-Y:
+  pos: "It is not a wrapper, it is a runtime for small programs."
+  neg: "It runs small programs and returns what they print."
+P-COLON-REVEAL:
+  pos: "Here is the catch: the model never sees the table."
+  neg: "The model never sees the table, because the program prints only the summary."
+P-QUOTABLE:
+  pos: "One program does what would otherwise take a dozen tool calls."
+  neg: "The program reads 40 files and prints three lines."
+P-SHORT-PUNCH:
+  pos: "The benchmark ran every question against both backends and counted the steps each one took. It did not help."
+  neg: "The benchmark ran every question against both backends and counted the steps each one took, then compared the totals."
+P-TRIAD:
+  pos:
+    - "The tool makes planning faster, simpler, and clearer."
+    - "Change any number to fit your crop, your mix or your crane."
+    - "First the whistle, then the rumble, then everyone waves."
+    - "Food, wine and salvage under one roof."
+  neg: "On Saturday I bought apples, pears and plums at the stall by the gate, then walked home along the river with the bags."
+P-INSIDER-TERM:
+  pos:
+    - "Issues #30, #31 and #46 are open."
+    - "The bug came in with commit 9d28c92."
+  neg: "The three open issues are about the cache, the proxy and the installer."
+P-PARTICIPLE-TAIL:
+  pos: "The run finished in nine minutes, highlighting how well the cache works."
+  neg: "The run finished in nine minutes because the cache held every build."
+P-BALANCE:
+  pos: "Whether you are a farmer or a builder, the forecast fits."
+  neg: "Farmers get a spray-day view and builders get a pour-day view."
+P-SIGNPOST:
+  pos:
+    - "Let's dive into how the cache works."
+    - "The run took nine minutes. So it isn't faster than the old build."
+  neg: "The cache keys each build by the hash of its inputs."
+P-RESTATE:
+  pos: "The cache is keyed by input hash. In other words, the same inputs always hit the same entry."
+  neg: "The cache is keyed by input hash, so the same inputs always hit the same entry."
+P-UNIFORM-RHYTHM:
+  pos: "The server starts on port nine. The client opens a socket there. The proxy logs every request. The worker drains the queue."
+  neg: "The server starts on port nine. The client opens a socket there and sends the first request, which the proxy logs before passing it on. The worker drains the queue."
+P-EMDASH-ASIDE:
+  pos: "The cache — which lives on disk — grows without bound."
+  neg: "The cache lives on disk and grows without bound."
+P-AI-VOCAB:
+  pos: "The report delves into the data."
+  neg: "The report goes through the data."
+P-STOCK-PHRASE:
+  pos:
+    - "In today's fast-paced world, builds matter."
+    - "Honestly, the second backend was slower."
+  neg: "Builds take 40 minutes on this machine."
+P-FILLER:
+  pos: "We cache the output in order to save time."
+  neg: "We cache the output to save time."
+P-ABSTRACT-NOUN:
+  pos: "The solution improves productivity, efficiency and clarity for every stakeholder."
+  neg: "The script reads each log and prints the failing test names."
+P-COPULA-AVOID:
+  pos: "The cache serves as a store for build outputs."
+  neg: "The cache is a store for build outputs."
+P-INTENSIFIER:
+  pos: "The fix is truly important for the build."
+  neg: "The fix matters because the build failed twice."
+P-HEDGE:
+  pos:
+    - "This may potentially fix the build."
+    - "The key is stored in a file for now."
+  neg: "This fixes the build."
+P-SIGNIFICANCE:
+  pos: "The release is a testament to the team's work."
+  neg: "The release fixed 14 bugs."
+P-PUFFERY:
+  pos: "A powerful, seamless way to run builds."
+  neg: "Runs builds from the command line."
+P-SOFTWARE-AS-PERSON:
+  pos:
+    - "It hears everything and forgets nothing."
+    - "Each morning it reads all 51 runs and gives you the odds."
+  neg: "It records every request and keeps them for 30 days."
+P-VAGUE-ATTRIBUTION:
+  pos: "Experts say builds should stay under ten minutes."
+  neg: "The Google SRE book says builds should stay under ten minutes."
+P-SPECIFICITY-THEATRE:
+  pos: "It replaces dozens of manual steps."
+  neg: "It replaces the three steps in the release checklist."
+P-ONE-QUESTION-REDUCTION:
+  pos: "It all comes down to one question: does the build pass?"
+  neg: "Check whether the build passes and whether the tests ran."
+P-CHALLENGES-OUTLOOK:
+  pos: "Despite these challenges, the future looks bright."
+  neg: "The cache still grows without bound; the fix is a scheduled gc."
+P-UNSUPPORTED-CAVEAT:
+  pos: "A wrong answer arrives looking just as sure as a right one."
+  neg: "In 16 benchmark questions it returned 3 wrong answers."
+P-MANAGED-FEELING:
+  pos: "Stress-free planning, so you can focus on what matters."
+  neg: "Pick a day. The forecast shows the chance of rain for each hour."
+P-SYCOPHANCY:
+  pos: "Great question! The cache is keyed by hash."
+  neg: "The cache is keyed by hash."
+P-CHAT-FRAME:
+  pos:
+    - "Certainly! I hope this helps."
+    - "Still digging: two spaces share a folder. Now syncing the repo."
+  neg: "The cache is keyed by hash."
+P-TEASER:
+  pos:
+    - "Here's why the build failed."
+    - "The result? Twelve of sixteen passed."
+  neg: "The build failed because the lock file was stale."
+P-SLOGAN-HEADING:
+  pos:
+    - "# Tools I build, and what I measure building them"
+    - "Four tool calls, or one program"
+  neg: "# How the cache is keyed"
+P-FORMAT-NOISE:
+  pos: "- **Speed**: builds finish sooner."
+  neg: "Builds finish sooner."

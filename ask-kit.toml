@@ -1,6 +1,6 @@
 id = "temet.writing"
 name = "writing"
-version = "0.1.1"
+version = "0.2.0"
 min_ask_kit = "0.2.0"
 says = "prose a person will read (a README, guide page, post, status report, UI copy, error message, commit message, merge request or PR description, any Markdown file) against the plain-writing rules (the kit's own, or a rules file you point it at): which sentences break which rule (rule id such as P-QUOTABLE or P-TRIAD, the exact span, file:line, a concrete fix), whether a document passes, what its structure is (headings, words per section, repeated points, headings that read as slogans), whether a rewrite kept every number, name, path and link; and rewriting it (the text, or the file edited in place) changing only what a finding names"
 keywords = ["plain[- ]writing", "slop", "slop-lint", "ai slop", "gradient of middle", "prose", "readme", "wording", "copy ?edit", "rewrite (the )?(text|copy|readme|post|page)", "tighten", "reads? (like|as) ai", "P-[A-Z]+(-[A-Z]+)*", "commit messages?", "status reports?", "clickbait", "claude speak"]
@@ -14,6 +14,7 @@ acts = [
   "prose.replace (replaces text in a prose file)",
   "repo.edit, repo.write and repo.run (edits files and runs programs in the repository)",
 ]
+requires = ["uv"]
 reads = ["slop-lint", "claim-diff"]
 
 [[settings]]

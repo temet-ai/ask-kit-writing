@@ -1,0 +1,22 @@
+[project]
+name = "claim-diff"
+version = "0.1.0"
+description = "Report claims a rewrite added or dropped, compared with the original"
+authors = [
+    { name = "Dawid du Toit", email = "dawiddutoit@temet.ai" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+claim-diff = "claim_diff:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.5",
+]
