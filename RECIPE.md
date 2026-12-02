@@ -8,7 +8,9 @@ fact; and the rewrite itself, changing only what a finding names. It carries the
 
 ## What it needs
 
-- `slop-lint` and `claim-diff` on PATH (both are in `tools/` of the temet-writing repository). `requires` names them.
+- `slop-lint` and `claim-diff` on PATH (both are in `tools/` of the temet-writing repository). The manifest does not
+  require them: each script says what it could not run without them, so `gate` reports "not run" instead of the kit
+  refusing to load.
 - Node.js 22 or later. It needs no keys and has no build step.
 
 ## What it reads and runs
@@ -21,7 +23,7 @@ fact; and the rewrite itself, changing only what a finding names. It carries the
 
 ## Rebuild it from an empty folder
 
-Write `ask-kit.toml` with `requires = ["slop-lint", "claim-diff"]`, a `WRITING_ROOT` setting (detected with `git
+Write `ask-kit.toml` with no `requires`, `reads = ["slop-lint", "claim-diff"]`, a `WRITING_ROOT` setting (detected with `git
 rev-parse --show-toplevel`, default `.`), a `WRITING_RULES` setting (default `${KIT_DIR}/rules/plain-writing.md`) and an optional `WRITING_LINT_RULES`, a `module` source `prose` and a `folder` source `repo` on that root with
 credentials excluded, `acts` written as prose, and two roles. `prose.mjs` exports `make({settings, push, cwd, act})`
 returning `lint`, `structure`, `compare`, `diffScope`, `text`, `read`, `parse`, `ruleset`, `rules`, `save` and `replace`.

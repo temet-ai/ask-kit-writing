@@ -16,8 +16,9 @@ Questions from its bench, of the kinds agents answer by hand about prose:
 ## Install
 
 You need [ask-kit](https://github.com/temet-ai/ask-kit#set-it-up), Node.js, and `slop-lint` and `claim-diff` on
-your PATH. Both programs are in the `tools` folder of the temet-writing repository; the kit refuses to load
-without them.
+your PATH. Both programs are in the `tools` folder of the temet-writing repository. Without `slop-lint`, `lint` and
+`review` stop with an error that says so and `gate` says the check did not run; without `claim-diff`, `compare`
+checks the lists of facts only.
 
 Two settings, both optional: `WRITING_RULES` is the Markdown rules file the investigator reads (default: the kit's own
 `rules/plain-writing.md`), and `WRITING_LINT_RULES` is a rules file for `slop-lint` itself (default: its built-in rules).
