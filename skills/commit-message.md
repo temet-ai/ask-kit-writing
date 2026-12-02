@@ -12,4 +12,4 @@ Review or write a commit message, merge request or PR description
    The grade table treats `P-INSIDER-TERM` as a block when the reader has to decode it.
 6. Repositories can forbid attribution lines. Never add a `Co-Authored-By`, a session link or a tool trailer unless the
    request says to; copy trailers from the caller's text as given.
-7. Writing the message is the job; running `git commit` is not. Committing belongs to the git kit.
+7. Writing the message is the job; running `git commit` is not.

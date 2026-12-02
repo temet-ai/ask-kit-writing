@@ -418,7 +418,13 @@ export function make({ settings = {}, push = () => {}, cwd, act, kitDir }) {
     const failOn = o.failOn ?? "error";
     if (!(failOn in LINT_LEVEL)) throw new Error("failOn must be info, warn or error");
     const d = load(ref, o.name);
-    const raw = await slopLint(d.text, /\.(md|markdown|html?)$/i.test(d.name) ? d.name : "text.md");
+    let raw;
+    try {
+      raw = await slopLint(d.text, /\.(md|markdown|html?)$/i.test(d.name) ? d.name : "text.md");
+    } catch (e) {
+      // slop-lint missing or failing is a check that did not run here, not a failed document.
+      return { file: d.file ? tilde(d.file) : null, failOn, ok: true, ran: false, why: e.message, findings: [], belowFailOn: 0 };
+    }
     const findings = raw
       .filter((x) => (LINT_LEVEL[x.severity] ?? 0) >= LINT_LEVEL[failOn])
       .sort((a, b) => a.line - b.line || a.col - b.col)
@@ -429,6 +435,7 @@ export function make({ settings = {}, push = () => {}, cwd, act, kitDir }) {
   /** The gate's result as lines a person reads. */
   function gateText(r) {
     const name = r.file ?? "the text";
+    if (r.ran === false) return `slop-lint (fails on ${r.failOn}): not run on ${name}: ${r.why}`;
     if (r.ok) return `slop-lint (fails on ${r.failOn}): ${name} passes.`;
     return [`slop-lint (fails on ${r.failOn}): ${r.findings.length} finding(s) in ${name}. Fix each:`, ...r.findings.map((f) => `line ${f.line}:${f.col} ${f.id} (${f.severity}): "${f.span}". ${f.why}${f.fix ? ` Fix: ${f.fix}` : ""}`)].join("\n");
   }

@@ -1,6 +1,6 @@
 export const meta = {
   purpose:
-    "slop-lint's own pass or fail for one document, as `slop-lint --fail-on <level>` decides it: the findings at or above the level, each with line, rule id, span, why and fix. For a check before a push or a merge; the `lint` script grades findings with the kit's table instead.",
+    "slop-lint's own pass or fail for one document, as `slop-lint --fail-on <level>` decides it: the findings at or above the level, each with line, rule id, span, why and fix. For a check before a push or a merge; the `lint` script grades findings with the kit's table instead. When slop-lint is missing or fails, it says the check did not run and does not fail.",
   params: {
     file: "a file path (read from the folder you work in) or the text itself",
     fail_on: "info, warn or error (default error): the lowest severity that fails",

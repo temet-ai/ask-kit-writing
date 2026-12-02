@@ -42,7 +42,7 @@ Restart your agents so `ask` lists `writing`. A path in a question is read from 
 
 | | |
 |---|---|
-| Scripts | `review` (graded findings, outline and numbers in one call), `lint` (the findings by rule id with PASS or REVISE on the lint's rules), `gate` (slop-lint's own pass or fail at a severity, `slop-lint --fail-on error` as one call; `fail=true` exits 1, for a check before a push), `structure` (sections, words per section, sentence lengths, repeats, heading shapes, bold and list density), `compare` (which numbers, names, paths, links and code a rewrite lost or added, plus `claim-diff`), `diff-scope` (which changed lines no finding named) |
+| Scripts | `review` (graded findings, outline and numbers in one call), `lint` (the findings by rule id with PASS or REVISE on the lint's rules), `gate` (slop-lint's own pass or fail at a severity, `slop-lint --fail-on error` as one call; `fail=true` exits 1, for a check before a push; without slop-lint it says the check did not run and passes), `structure` (sections, words per section, sentence lengths, repeats, heading shapes, bold and list density), `compare` (which numbers, names, paths, links and code a rewrite lost or added, plus `claim-diff`), `diff-scope` (which changed lines no finding named) |
 | Rules file | `rules/plain-writing.md`: the rules, the ids and the grading table; read with `prose.ruleset()` |
 | Skills | `review`, `rewrite`, `readme`, `commit-message`, `status-report`, `ui-copy`: playbooks the investigator loads when the job calls for one |
 | Roles | `reviewer` for requests to review, check or grade text; `rewriter` for requests to rewrite, tighten or fix it |
